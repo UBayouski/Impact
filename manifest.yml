@@ -1,0 +1,222 @@
+# Compliance Change Impact: Forge manifest.
+# Run `forge register` to replace app.id, then `forge lint` to validate module and scope names.
+modules:
+  trigger:
+    - key: page-updated
+      function: on-page-updated
+      events:
+        - avi:confluence:updated:page
+
+  consumer:
+    - key: impact-assessment-consumer
+      queue: impact-assessments
+      function: assess-worker
+
+  confluence:pageBanner:
+    - key: impact-banner
+      resource: banner-ui
+      render: native
+      resolver:
+        function: ui-resolver
+
+  confluence:contentBylineItem:
+    - key: impact-byline
+      title: Change impact
+      resource: byline-ui
+      render: native
+      resolver:
+        function: ui-resolver
+
+  confluence:globalPage:
+    - key: impact-register
+      title: Change Impact
+      route: change-impact
+      resource: register-ui
+      render: native
+      resolver:
+        function: ui-resolver
+
+  jira:issuePanel:
+    - key: impact-issue-panel
+      title: Controlled document changes
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      resource: issue-panel-ui
+      render: native
+      resolver:
+        function: ui-resolver
+
+  jira:adminPage:
+    - key: impact-settings
+      title: Compliance Change Impact
+      resource: settings-ui
+      render: native
+      resolver:
+        function: settings-resolver
+
+  rovo:agent:
+    - key: impact-analyst
+      name: Impact Analyst
+      description: Shows which Jira requirements, tests and procedures a change to a
+        controlled Confluence document affects, and records the review.
+      icon: resource:agent-icon;impact-analyst.svg
+      prompt: resource:agent-prompt;impact-analyst.md
+      conversationStarters:
+        - What does the latest change to this page affect?
+        - Which document changes are waiting for review?
+        - Create review tasks for this change
+        - Does a document change affect this issue?
+      actions:
+        - find-change-impact
+        - assess-page-now
+        - create-review-tasks
+        - record-review-decision
+
+  action:
+    - key: find-change-impact
+      name: Find change impact
+      function: agent-find
+      actionVerb: GET
+      description: Shows what the latest change to a controlled Confluence page
+        affects (changed clauses, linked Jira items, what needs review), or
+        which document changes reach a Jira issue. With no page or issue, lists
+        the open reviews.
+      inputs:
+        pageId:
+          title: Page id
+          type: string
+          required: false
+          description: Numeric Confluence page id. Leave empty to use the page the user is
+            viewing.
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: Jira issue key such as MED-12, to see which document changes reach
+            that issue. Leave empty to use the issue the user is viewing.
+        assessmentId:
+          title: Assessment id
+          type: string
+          required: false
+          description: An assessmentId from an earlier result, to open that assessment
+            again.
+    - key: assess-page-now
+      name: Assess page now
+      function: agent-assess
+      actionVerb: TRIGGER
+      description: Starts an impact assessment of the latest version of a Confluence
+        page against its previous version. Results take about a minute.
+      inputs:
+        pageId:
+          title: Page id
+          type: string
+          required: false
+          description: Numeric Confluence page id. Leave empty to use the page the user is
+            viewing.
+    - key: create-review-tasks
+      name: Create review tasks
+      function: agent-tasks
+      actionVerb: CREATE
+      description: Creates one Jira review task per affected item of an assessment,
+        linked to the item, as the user. Items that already have a task are
+        skipped.
+      inputs:
+        assessmentId:
+          title: Assessment id
+          type: string
+          required: true
+          description: The assessmentId from find-change-impact.
+        itemIds:
+          title: Item ids
+          type: string
+          required: false
+          description: Comma-separated itemIds from find-change-impact. Leave empty for
+            every item that still needs review.
+    - key: record-review-decision
+      name: Record review decision
+      function: agent-decide
+      actionVerb: UPDATE
+      description: Records the reviewer's decision on one item of an assessment in the
+        audit trail.
+      inputs:
+        assessmentId:
+          title: Assessment id
+          type: string
+          required: true
+          description: The assessmentId from find-change-impact.
+        itemId:
+          title: Item id
+          type: string
+          required: true
+          description: The itemId from find-change-impact.
+        decision:
+          title: Decision
+          type: string
+          required: true
+          description: Either "confirmed" (the change affects the item) or "no-impact".
+        note:
+          title: Reason
+          type: string
+          required: false
+          description: The user's own reason. Required for "no-impact".
+
+  # Forge LLMs: the impact check runs on Atlassian, with no data leaving it.
+  llm:
+    - key: impact-llm
+      model:
+        - claude
+
+  function:
+    - key: on-page-updated
+      handler: index.onPageUpdated
+    - key: assess-worker
+      handler: index.assessWorker
+      timeoutSeconds: 900
+    - key: ui-resolver
+      handler: index.uiResolver
+    - key: settings-resolver
+      handler: index.settingsResolver
+    - key: agent-find
+      handler: index.findChangeImpact
+    - key: agent-assess
+      handler: index.assessPageNow
+    - key: agent-tasks
+      handler: index.createImpactTasks
+    - key: agent-decide
+      handler: index.recordImpactDecision
+
+resources:
+  - key: banner-ui
+    path: src/frontend/banner.tsx
+  - key: byline-ui
+    path: src/frontend/byline.tsx
+  - key: register-ui
+    path: src/frontend/register.tsx
+  - key: issue-panel-ui
+    path: src/frontend/issue-panel.tsx
+  - key: settings-ui
+    path: src/frontend/settings.tsx
+  - key: agent-prompt
+    path: src/agent-prompt
+  - key: agent-icon
+    path: src/agent-icon
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:page:confluence
+    - read:confluence-content.summary
+    - search:confluence
+    - storage:app
+    - read:graph:issue:jira
+    - read:graph:page:confluence
+
+app:
+  runtime:
+    name: nodejs22.x
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
+  id: ari:cloud:ecosystem::app/99d56170-36a1-4c51-9e56-c6c5c5046840
