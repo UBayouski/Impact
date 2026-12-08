@@ -78,7 +78,21 @@ On the controlled page, click **Ask Rovo** → pick **Impact Analyst** and try:
 - "Record no impact for MED-4: the retention change is handled in the records SOP." (Rovo asks you to confirm.)
 - "Assess the latest version of this page now."
 
-## 5. Settings (Jira admins)
+## 5. MCP tools
+
+The agent's four actions are also published as MCP tools: `find-change-impact`, `assess-page-now`, `create-review-tasks`, `record-review-decision`. Requires Rovo on the site.
+
+1. **Expose the tools** (off by default): admin.atlassian.com → **Apps** → **Sites** → your site → **Connected apps** → **Compliance Change Impact** → **View app details** → **Tools** → **Enable tools**.
+2. **Connect a client.** With Claude Code:
+   ```sh
+   claude mcp add --transport http impact https://mcp.atlassian.com/forge/99d56170-36a1-4c51-9e56-c6c5c5046840
+   ```
+   then run `/mcp` inside Claude Code, sign in, pick your site and approve.
+3. Ask: "Which document changes are waiting for review?", then "What does the latest change to QMS Design Control Requirements affect?" and "Record no impact for MED-4 because the retention change is handled in the records SOP."
+
+With no page or issue named, `find-change-impact` lists the open reviews. Everything is done as you, with the same permission checks as the page.
+
+## 6. Settings (Jira admins)
 
 Jira **Settings** (gear, top right) → in the **Switch settings** dropdown pick **Marketplace apps** → **Compliance Change Impact** under **Apps** in the sidebar:
 
