@@ -12,8 +12,8 @@ About 10 minutes. No code, no API tokens.
 
 ## 1. Install
 
-1. Open the **install link** (in the submission form): _added after the production install link is created_.
-2. Choose your site and approve. One installation covers both **Jira** and **Confluence**.
+1. Open the **[install link](https://developer.atlassian.com/console/install/99d56170-36a1-4c51-9e56-c6c5c5046840?signature=AYABeA46Mc39G0450jTZNQcAbxwAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBSI5uN6GKJn8u9N6gptknkgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDEZs1s%2Bt0cBwthf26AIBEIA7rffeC5yzKrT936JndwhOU%2FxQH1ceqAi2r9hXTnBkQ9SDepTBuE0lkxAuvCJU25G2xzmGSEKpezZ7yvEAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgFncXO%2FcFLFigVNOFvCs%2Fs4AAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMqDVGx8Dl6pft0FEBAgEQgDuN6YvWBE%2F410BbjXgeNI2WeaNyP0x6a9gRrdBNLeaC%2Bb8MNSXoMjYoJS4A%2BoeIyB%2FMCDbTA9UV9B1H5AAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAYH3%2BYizbS9ziw6GQ3SMYdQAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyWrcdPBj%2FXEbs8Od8CARCAO47wUIWM1IrM1dY3xeLJc3QnTEE97I1xC6YBmNIj1Aokvt9oxslAOelC7IDE4VXj%2BDvP221LMBmGzm4KAgAAAAAMAAAQAAAAAAAAAAAAAAAAAMawjA%2Ff3MI6SHZ%2FhPPPHgn%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADLqCVjYsnyfcKIbw26RjHc%2BJ7hYqJmPrzBkcT1J8Go%2BmuBuZff%2BUQcRKxyApILZlpIA5DGLwNporoR2rZA98g8o0TY%3D&product=jira&product=confluence)** (also in the submission form).
+2. Choose your site, **tick Confluence** under "Select any additional Atlassian apps" (it is unticked by default, and the app needs it to see page changes), then **Install** and approve. One installation covers both Jira and Confluence.
 
 ## 2. Create the demo content (4 minutes)
 
