@@ -7,7 +7,7 @@ page in Confluence is published with changes, the app:
 2. traces each changed clause to the Jira requirements, tests and procedures that depend on it;
 3. asks a Forge LLM which of them the change really affects (nothing leaves Atlassian);
 4. opens a review: reviewers confirm the impact or record "no impact" with a reason, and create
-   Jira review tasks;
+   Jira review tasks assigned to each item's owner;
 5. keeps a hash-chained audit trail of every step.
 
 Built on the open-source library [`context-diff`](https://www.npmjs.com/package/context-diff).
@@ -25,6 +25,10 @@ Built on the open-source library [`context-diff`](https://www.npmjs.com/package/
 Tracing is by lookup, never by the model. The model only labels a traced item "Likely affected",
 "Possibly affected" or "Probably not affected"; an item it could not judge is "Needs review". No
 traced item is left out of the list.
+
+The model's quotes are checked against the clause and the item text (`src/quotes.ts`). A verdict
+whose quotes aren't found is set to "Possibly affected", and "Probably not affected", the only
+verdict that takes an item out of review, needs a quote found in the item itself.
 
 Clauses are matched between versions by the id in their heading (`7.3.2 Design inputs`,
 `[REQ-12] Retention`), so rewording a heading does not lose the match. Headings without an id are

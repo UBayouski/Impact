@@ -1,7 +1,7 @@
 import api from "@forge/api";
 import type { AdfNode } from "context-diff";
 import { buildAssessment, needsReview, sortItems, summarise } from "./assess";
-import { userCanViewPage, type Fetcher } from "./confluence";
+import { pageOwner, userCanViewPage, type Fetcher } from "./confluence";
 import { createTask, fetchIssues, kindOfIssue, linkIssues, visibleIssueKeys } from "./jira";
 import { getSettings } from "./settings";
 import { appendLog, getAssessment, indexIssues, parseId, readLog, saveAssessment, verifyChain } from "./store";
@@ -81,6 +81,11 @@ export async function createReviewTasks(id: string, itemIds: string[], actor: st
   if (targets.length === 0) return { ok: true, created: [], failed: [] };
 
   const fallbackProject = settings.taskProject || a.items.find((i) => i.project)?.project;
+  // Who owns each item now: the Jira item's assignee, or the Confluence page's owner. Tasks go to them.
+  const jiraOwners = new Map(
+    (await fetchIssues(targets.filter((i) => i.source === "jira").map((i) => i.id)).catch(() => [])).flatMap((i) => (i.assignee ? [[i.key, i.assignee] as const] : [])),
+  );
+  const ownerOf = async (item: ImpactItem) => (item.source === "jira" ? jiraOwners.get(item.id) : await pageOwner(item.id.replace(/^page:/, "")));
   const outcome: TaskOutcome = { created: [], failed: [] };
   for (const item of targets.slice(0, 40)) {
     const project = settings.taskProject || item.project || fallbackProject;
@@ -96,6 +101,7 @@ export async function createReviewTasks(id: string, itemIds: string[], actor: st
           summary: `Review ${item.source === "jira" ? item.id : item.title}: ${a.pageTitle}${clauses} changed (v${a.toVersion})`,
           description: taskDescription(a, item),
           labels: ["change-impact"],
+          assignee: await ownerOf(item),
         },
         as,
       );

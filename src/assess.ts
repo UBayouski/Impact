@@ -4,6 +4,7 @@ import { citesClause, diffPages } from "./diff";
 import { fetchIssues, kindOfIssue, kindOfPage, searchIssues, type Issue } from "./jira";
 import { forgeLlm } from "./llm";
 import { buildPrompt } from "./prompt";
+import { guardVerdict, quoteIn } from "./quotes";
 import type { Settings } from "./settings";
 import { GENESIS } from "./store";
 import type { Assessment, ClauseChange, ImpactItem, LlmState, Verdict } from "./types";
@@ -188,6 +189,7 @@ export async function judge(changes: ClauseChange[], items: ImpactItem[], texts:
   const { findings, failures } = await checkClaims({ facts, sections, llm: forgeLlm, buildPrompt, batchSize: 5, concurrency: 2 });
   for (const f of failures) console.warn(`[assess] model check failed for ${f.sectionIds.join(",")}`, String(f.error));
   const byId = new Map(findings.map((f) => [f.sectionId, f]));
+  const clauseTexts = changes.flatMap((c) => [c.before ?? "", c.after ?? ""]);
   for (const item of items) {
     const f = byId.get(item.id);
     item.verdict = verdictOf(f);
@@ -195,7 +197,11 @@ export async function judge(changes: ClauseChange[], items: ImpactItem[], texts:
     item.confidence = f.confidence;
     if (f.reason) item.reason = f.reason.slice(0, 600);
     if (f.suggestedText) item.action = f.suggestedText.slice(0, 400);
-    if (f.evidence.length) item.evidence = f.evidence.slice(0, 3).map((e) => e.slice(0, 300));
+    const itemTexts = [item.title, texts.get(item.id) ?? ""];
+    const found = f.evidence.filter((e) => quoteIn(e, [...itemTexts, ...clauseTexts]));
+    if (found.length) item.evidence = found.slice(0, 3).map((e) => e.slice(0, 300));
+    item.verdict = guardVerdict(item.verdict, f.evidence, found, itemTexts);
+    if (item.verdict !== verdictOf(f)) item.quoteNotFound = true;
   }
   const judged = items.filter((i) => i.verdict !== "unassessed").length;
   return judged === items.length ? "ok" : judged === 0 ? "failed" : "partial";

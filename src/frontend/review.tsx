@@ -114,6 +114,11 @@ export function ItemRow({ assessmentId, item, siteUrl, closed, onChanged }: { as
         {item.evidence?.slice(0, 2).map((quote) => (
           <Text key={quote} size="small" color="color.text.subtlest">{`“${quote}”`}</Text>
         ))}
+        {item.quoteNotFound && (
+          <Text size="small" color="color.text.warning">
+            The AI's quotes weren't found in the clause or the item, so its verdict was set to "possibly affected". Check this item yourself.
+          </Text>
+        )}
 
         {item.decision && (
           <Inline space="space.100" alignBlock="center" shouldWrap>

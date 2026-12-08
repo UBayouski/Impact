@@ -13,6 +13,8 @@ export interface Issue {
   labels: string[];
   /** Keys of linked issues, sub-tasks and children listed on the issue. */
   linked: string[];
+  /** Account id of the assignee, if any. */
+  assignee?: string;
 }
 
 interface RawIssue {
@@ -26,10 +28,11 @@ interface RawIssue {
     labels?: string[];
     issuelinks?: { inwardIssue?: { key?: string }; outwardIssue?: { key?: string } }[];
     subtasks?: { key?: string }[];
+    assignee?: { accountId?: string } | null;
   };
 }
 
-const FIELDS = ["summary", "description", "issuetype", "status", "project", "labels", "issuelinks", "subtasks"];
+const FIELDS = ["summary", "description", "issuetype", "status", "project", "labels", "issuelinks", "subtasks", "assignee"];
 const KEY = /^[A-Z][A-Z0-9_]+-\d+$/;
 
 function toIssue(raw: RawIssue): Issue {
@@ -47,6 +50,7 @@ function toIssue(raw: RawIssue): Issue {
     project: f.project?.key ?? raw.key.split("-")[0]!,
     labels: f.labels ?? [],
     linked: [...new Set(linked)],
+    ...(f.assignee?.accountId ? { assignee: f.assignee.accountId } : {}),
   };
 }
 
@@ -123,12 +127,19 @@ export interface NewTask {
   summary: string;
   description: AdfNode;
   labels: string[];
+  /** Account id to assign the task to. If Jira refuses it (not assignable in that project), the task is created unassigned. */
+  assignee?: string;
 }
 
 /** Create a Jira issue. Runs as the reviewer when they press the button, as the app for automatic tasks. */
 export async function createTask(task: NewTask, as: Fetcher): Promise<string> {
   const issuetype = { id: await taskTypeId(task.project, as) };
   const fields = { project: { key: task.project }, issuetype, summary: task.summary.slice(0, 250), description: task.description, labels: task.labels };
+  if (task.assignee) {
+    const res = await as.requestJira(route`/rest/api/3/issue`, post({ fields: { ...fields, assignee: { accountId: task.assignee } } }));
+    if (res.ok) return (await json<{ key: string }>(res)).key;
+    console.warn(`[jira] create with assignee failed (HTTP ${res.status}), creating unassigned`);
+  }
   const res = await as.requestJira(route`/rest/api/3/issue`, post({ fields }));
   return (await json<{ key: string }>(res)).key;
 }

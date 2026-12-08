@@ -17,7 +17,7 @@ About 10 minutes. No code, no API tokens.
 
 ## 2. Create the demo content (4 minutes)
 
-1. **Jira:** in any project, create four issues (type Task is fine) and add the label shown:
+1. **Jira:** in any project, create five issues (type Task is fine) and add the label shown:
 
    | Summary | Label |
    |---|---|
@@ -25,8 +25,9 @@ About 10 minutes. No code, no API tokens.
    | `Verify the design input review deadline` | `test` |
    | `Maintain SOP-012 Design Input Review` | `sop` |
    | `Design records are retained for 5 years` | `requirement` |
+   | `Design reviews include an independent reviewer` | `requirement` |
 
-   Note their keys; below they are `MED-1` to `MED-4`.
+   Note their keys; below they are `MED-1` to `MED-5`.
 2. **Confluence:** create a page called `QMS Design Control Requirements` with the text below (replace the keys with yours; type `## ` at the start of a line to make a heading). Add the label **`controlled`** to the page, then publish it.
 
    ```
@@ -38,11 +39,14 @@ About 10 minutes. No code, no API tokens.
 
    ## 7.3.4 Design review
    A design review is held at the end of each stage named in the plan.
+   See also: <paste MED-5's URL here>
 
    ## 7.3.5 Design records
    Design and development records are retained for 5 years after the device is last placed on the market.
    Implemented by: MED-4.
    ```
+
+   Paste MED-5's **URL** (not just the key), so Confluence shows it as a smart link: that is how Teamwork Graph learns the page links to it. Clause 7.3.4 won't change, so the clause trace leaves MED-5 out; it is there for the Teamwork Graph step in section 3.
 
    This first version is the baseline: nothing is assessed yet.
 
@@ -58,8 +62,8 @@ About 10 minutes. No code, no API tokens.
 You should see:
 
 - **A banner** at the top: "Change under review: version 2 changed clauses 7.3.2, 7.3.5", with **Review impact**. Clause 7.3.4 didn't change and is left out.
-- **The review:** each affected item, grouped into requirements, tests and SOPs, with the clause it traces to, a verdict (Likely affected, Possibly affected, Probably not affected, or Needs review), the reason, what to check, and quotes from the clause and the item. The verdict is an AI judgement; tracing is not, so no traced item is ever left out.
-- **Decide:** **Confirm impact**, or **No impact...** with a reason. **Create review tasks** creates linked Jira tasks for the items that need one. When every item has a decision or a task, **Close review**.
+- **The review:** each affected item, grouped into requirements, tests and SOPs, with the clause it traces to, a verdict (Likely affected, Possibly affected, Probably not affected, or Needs review), the reason, what to check, and quotes from the clause and the item. The verdict is an AI judgement; tracing is not, so no traced item is ever left out. Every quote is checked against the clause and the item: a verdict whose quotes aren't there is set to "Possibly affected", and "Probably not affected" needs a quote from the item itself, so an invented quote can never take an item out of review.
+- **Decide:** **Confirm impact**, or **No impact...** with a reason. **Create review tasks** creates linked Jira tasks for the items that need one, assigned to the item's owner (the Jira item's assignee, or the Confluence page's owner). When every item has a decision or a task, **Close review**.
 - **Audit trail** tab: every step with who and when, and an integrity check.
 - **Change impact** under the page title: the same review, earlier changes, and **Assess the latest version** if a newer version wasn't assessed.
 - **Change register:** Confluence **Apps** → **Change Impact** lists every assessment and its review state.
@@ -67,7 +71,7 @@ You should see:
 
 ### Teamwork Graph (optional)
 
-Create one more issue (e.g. `Design reviews include an independent reviewer`). Edit the page and paste that issue's URL under clause 7.3.4, which didn't change, so Confluence shows it as a smart link; publish. In the review of the earlier change, press **Find more with Teamwork Graph**: the app lists work items the graph connects to the page that the review doesn't include yet, with **Add to review**. A new link can take a few minutes to reach the graph. (Publishing the page also creates a new version to assess; it has no clause changes worth reviewing beyond the new link.)
+In the review, press **Find more with Teamwork Graph**: the app lists work items the graph connects to the page that the review doesn't include yet. MED-5 (linked under the unchanged clause 7.3.4) should appear, with **Add to review**; added items get a decision like any other. A new link can take a few minutes to reach the graph; if MED-5 isn't listed yet, try again later.
 
 ## 4. Impact Analyst (Rovo agent)
 

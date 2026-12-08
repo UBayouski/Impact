@@ -32,7 +32,7 @@ ${items}
 - Judge only from the change above and the item text. Do not use outside knowledge of the regulation.
 - A missed impact is worse than an extra review: when in doubt between "ok" and "uncertain", answer "uncertain".
 - reason: one or two sentences naming what in the change touches what in the item.
-- evidence: short exact quotes from the NEW clause text and from the item that support your verdict.
+- evidence: short quotes copied word for word from the NEW clause text and from the item that support your verdict. Quotes are checked against the texts: an "ok" verdict without a quote from the item counts as "uncertain".
 - suggestedText: for "outdated" and "uncertain", one sentence telling the reviewer what to check or update in the item. Leave it out for "ok".
 - confidence: 0..1.
 - sectionId is the item id. Return one entry per item id listed above, and no others.

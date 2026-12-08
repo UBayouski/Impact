@@ -48,6 +48,18 @@ export async function getPage(pageId: string, version?: number, as: Fetcher = ap
   return out;
 }
 
+/** Account id of the page's owner, or undefined if it can't be read. */
+export async function pageOwner(pageId: string, as: Fetcher = api.asApp()): Promise<string | undefined> {
+  try {
+    const res = await as.requestConfluence(route`/wiki/api/v2/pages/${pageId}`);
+    if (!res.ok) return undefined;
+    const page = (await res.json()) as { ownerId?: string; authorId?: string };
+    return page.ownerId ?? page.authorId;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Whether the current user can open the page. Everything shown to a user is gated on this. */
 export async function userCanViewPage(pageId: string): Promise<boolean> {
   try {
