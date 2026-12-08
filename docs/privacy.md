@@ -8,6 +8,7 @@ Compliance Change Impact ("the app") is an Atlassian Forge app for Jira and Conf
 
 - **Controlled Confluence pages:** when a controlled page (one with the configured label, or in a watched space) is published, the app reads the new and the previous version to find the clauses that changed.
 - **Jira issues and Confluence pages that depend on a changed clause:** issues named in the clause, issues and pages that cite the clause number together with the document title, and issues one Jira link away from those. The app reads their key, title, description, type, status, project, labels and links.
+- **Owners, for review tasks:** when review tasks are created, the app reads the Jira item's assignee or the Confluence page's owner (account ID) and assigns the task to them. The ID is not stored by the app; it is on the Jira task, like any assignee.
 - **AI processing:** the changed clause text and each traced item's title and description are sent to Atlassian's Forge LLM service, which judges whether the item is affected and says why. This processing happens within Atlassian's platform. The model is not trained on your data.
 - **Teamwork Graph (optional):** when a reviewer asks for more, the app asks Teamwork Graph which work items are connected to the page, as the signed-in user.
 
