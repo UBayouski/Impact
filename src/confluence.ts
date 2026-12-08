@@ -54,7 +54,7 @@ export async function pageOwner(pageId: string, as: Fetcher = api.asApp()): Prom
     const res = await as.requestConfluence(route`/wiki/api/v2/pages/${pageId}`);
     if (!res.ok) return undefined;
     const page = (await res.json()) as { ownerId?: string; authorId?: string };
-    return page.ownerId ?? page.authorId;
+    return page.ownerId || page.authorId || undefined;
   } catch {
     return undefined;
   }
@@ -134,6 +134,12 @@ export function stripMarkup(html: string): string {
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
+    .replace(/&[lr]squo;/g, "'")
+    .replace(/&[lr]dquo;/g, '"')
+    .replace(/&ndash;/g, "–")
+    .replace(/&mdash;/g, "—")
+    .replace(/&hellip;/g, "...")
+    .replace(/&#(\d{1,7});/g, (_, n: string) => (Number(n) <= 0x10ffff ? String.fromCodePoint(Number(n)) : " "))
     .replace(/[ \t]+/g, " ")
     .replace(/ *\n */g, "\n")
     .replace(/\n{2,}/g, "\n")

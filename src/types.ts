@@ -46,7 +46,7 @@ export interface ImpactItem {
   /** What the reviewer should check or update. */
   action?: string;
   evidence?: string[];
-  /** The model's quotes weren't found in the clause or the item: its verdict was set back to "uncertain". */
+  /** No quote found in the item backed the model's verdict: it was set to "uncertain". */
   quoteNotFound?: boolean;
   decision?: Decision;
   /** Review task created for this item. */

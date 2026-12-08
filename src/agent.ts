@@ -67,7 +67,7 @@ function describe(a: Assessment) {
             ...(i.linkedFrom ? { linkedFrom: i.linkedFrom } : {}),
             assessment: i.verdict === "unassessed" ? "not assessed: needs review" : i.verdict,
             ...(i.reason ? { why: i.reason } : {}),
-            ...(i.quoteNotFound ? { quoteCheck: "The AI's quotes weren't found in the clause or the item, so its verdict was set to uncertain." } : {}),
+            ...(i.quoteNotFound ? { quoteCheck: "No quote found in the item itself backed the AI's verdict, so it was set to uncertain: a person needs to check it." } : {}),
             ...(i.action ? { suggestedCheck: i.action } : {}),
             ...(i.decision ? { decision: i.decision.value, decisionNote: i.decision.note } : {}),
             ...(i.taskKey ? { reviewTask: i.taskKey } : {}),

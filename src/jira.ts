@@ -131,17 +131,24 @@ export interface NewTask {
   assignee?: string;
 }
 
-/** Create a Jira issue. Runs as the reviewer when they press the button, as the app for automatic tasks. */
-export async function createTask(task: NewTask, as: Fetcher): Promise<string> {
+/**
+ * Create a Jira issue. Runs as the reviewer when they press the button, as the app for automatic tasks.
+ * `assigned` is false when an assignee was asked for but Jira refused it (HTTP 400) and the task was created
+ * without one.
+ */
+export async function createTask(task: NewTask, as: Fetcher): Promise<{ key: string; assigned: boolean }> {
   const issuetype = { id: await taskTypeId(task.project, as) };
   const fields = { project: { key: task.project }, issuetype, summary: task.summary.slice(0, 250), description: task.description, labels: task.labels };
   if (task.assignee) {
     const res = await as.requestJira(route`/rest/api/3/issue`, post({ fields: { ...fields, assignee: { accountId: task.assignee } } }));
-    if (res.ok) return (await json<{ key: string }>(res)).key;
-    console.warn(`[jira] create with assignee failed (HTTP ${res.status}), creating unassigned`);
+    // Only a rejected field (400: the owner can't be assigned in that project) is worth retrying without it.
+    if (res.status !== 400) return { key: (await json<{ key: string }>(res)).key, assigned: true };
+    console.warn("[jira] assignee refused (HTTP 400), creating the task unassigned");
+    const retry = await as.requestJira(route`/rest/api/3/issue`, post({ fields }));
+    return { key: (await json<{ key: string }>(retry)).key, assigned: false };
   }
   const res = await as.requestJira(route`/rest/api/3/issue`, post({ fields }));
-  return (await json<{ key: string }>(res)).key;
+  return { key: (await json<{ key: string }>(res)).key, assigned: false };
 }
 
 /** "Relates" link between the review task and the item under review. Best effort: link type names vary. */

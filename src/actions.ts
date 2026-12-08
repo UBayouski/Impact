@@ -63,7 +63,8 @@ function taskDescription(a: Assessment, item: ImpactItem): AdfNode {
 }
 
 export interface TaskOutcome {
-  created: { itemId: string; taskKey: string }[];
+  /** `assignee`: account id the task was assigned to; missing when it has no owner or Jira refused the owner. */
+  created: { itemId: string; taskKey: string; assignee?: string }[];
   failed: { itemId: string; reason: string }[];
 }
 
@@ -81,13 +82,20 @@ export async function createReviewTasks(id: string, itemIds: string[], actor: st
   if (targets.length === 0) return { ok: true, created: [], failed: [] };
 
   const fallbackProject = settings.taskProject || a.items.find((i) => i.project)?.project;
-  // Who owns each item now: the Jira item's assignee, or the Confluence page's owner. Tasks go to them.
+  const batch = targets.slice(0, 40);
+  // Who owns each item now: the Jira item's assignee, or the Confluence page's owner. Tasks go to them. Looked
+  // up as the caller, so an item they can't open doesn't reveal its owner.
   const jiraOwners = new Map(
-    (await fetchIssues(targets.filter((i) => i.source === "jira").map((i) => i.id)).catch(() => [])).flatMap((i) => (i.assignee ? [[i.key, i.assignee] as const] : [])),
+    (await fetchIssues(batch.filter((i) => i.source === "jira").map((i) => i.id), as).catch(() => [])).flatMap((i) => (i.assignee ? [[i.key, i.assignee] as const] : [])),
   );
-  const ownerOf = async (item: ImpactItem) => (item.source === "jira" ? jiraOwners.get(item.id) : await pageOwner(item.id.replace(/^page:/, "")));
+  const pageOwners = new Map(
+    await Promise.all(
+      batch.filter((i) => i.source === "confluence").map(async (i) => [i.id, await pageOwner(i.id.replace(/^page:/, ""), as)] as const),
+    ),
+  );
+  const ownerOf = (item: ImpactItem) => (item.source === "jira" ? jiraOwners.get(item.id) : pageOwners.get(item.id));
   const outcome: TaskOutcome = { created: [], failed: [] };
-  for (const item of targets.slice(0, 40)) {
+  for (const item of batch) {
     const project = settings.taskProject || item.project || fallbackProject;
     if (!project) {
       outcome.failed.push({ itemId: item.id, reason: "No Jira project to create the task in. Set one in the app settings." });
@@ -95,20 +103,22 @@ export async function createReviewTasks(id: string, itemIds: string[], actor: st
     }
     try {
       const clauses = item.clauses.length ? ` ${item.clauses.join(", ")}` : "";
-      const taskKey = await createTask(
+      const owner = ownerOf(item);
+      const { key: taskKey, assigned } = await createTask(
         {
           project,
           summary: `Review ${item.source === "jira" ? item.id : item.title}: ${a.pageTitle}${clauses} changed (v${a.toVersion})`,
           description: taskDescription(a, item),
           labels: ["change-impact"],
-          assignee: await ownerOf(item),
+          ...(owner ? { assignee: owner } : {}),
         },
         as,
       );
       if (item.source === "jira") await linkIssues(taskKey, item.id, as);
       item.taskKey = taskKey;
-      outcome.created.push({ itemId: item.id, taskKey });
-      await appendLog(a, { actor, action: "task-created", itemId: item.id, detail: taskKey });
+      outcome.created.push({ itemId: item.id, taskKey, ...(assigned && owner ? { assignee: owner } : {}) });
+      const note = !owner ? "unassigned: the item has no owner" : assigned ? "assigned to the item's owner" : "unassigned: Jira refused the item's owner";
+      await appendLog(a, { actor, action: "task-created", itemId: item.id, detail: `${taskKey} (${note})` });
       // Saved after every task: a failure later in the loop must not orphan the ones already created.
       await saveAssessment(a);
     } catch (e) {

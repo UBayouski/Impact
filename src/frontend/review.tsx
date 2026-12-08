@@ -116,7 +116,7 @@ export function ItemRow({ assessmentId, item, siteUrl, closed, onChanged }: { as
         ))}
         {item.quoteNotFound && (
           <Text size="small" color="color.text.warning">
-            The AI's quotes weren't found in the clause or the item, so its verdict was set to "possibly affected". Check this item yourself.
+            No quote found in the item itself backed the AI's verdict, so it was set to "possibly affected". Check this item yourself.
           </Text>
         )}
 
@@ -337,7 +337,9 @@ export function AssessmentView({ assessment: a, graph, onChanged, showPage = tru
       if (!res.ok) return { ok: false, text: res.reason ?? "Couldn't create the tasks." };
       const made = res.created?.length ?? 0;
       const failed = res.failed ?? [];
-      return { ok: failed.length === 0, text: `${made} review task${made === 1 ? "" : "s"} created under your name.${failed.length ? ` ${failed.length} failed: ${failed[0]!.reason}` : ""}` };
+      const assigned = (res.created ?? []).filter((c) => c.assignee).length;
+      const owners = made === 0 ? "" : assigned === made ? " Each is assigned to the item's owner." : ` ${assigned} assigned to the item's owner, ${made - assigned} unassigned.`;
+      return { ok: failed.length === 0, text: `${made} review task${made === 1 ? "" : "s"} created.${owners}${failed.length ? ` ${failed.length} failed: ${failed[0]!.reason}` : ""}` };
     });
   const close = () =>
     run(async () => {

@@ -4,7 +4,7 @@ import { citesClause, diffPages } from "./diff";
 import { fetchIssues, kindOfIssue, kindOfPage, searchIssues, type Issue } from "./jira";
 import { forgeLlm } from "./llm";
 import { buildPrompt } from "./prompt";
-import { guardVerdict, quoteIn } from "./quotes";
+import { guardVerdict, itemSources, quoteIn } from "./quotes";
 import type { Settings } from "./settings";
 import { GENESIS } from "./store";
 import type { Assessment, ClauseChange, ImpactItem, LlmState, Verdict } from "./types";
@@ -169,6 +169,9 @@ export function verdictOf(f: Finding | undefined): Verdict {
   return "uncertain";
 }
 
+/** How an item is named in the prompt ("requirement: Title"). */
+const headingOf = (i: Pick<ImpactItem, "kind" | "title">) => `${i.kind === "other" ? "item" : i.kind}: ${i.title}`;
+
 /** Ask the model which items the change affects. Items it didn't judge stay "unassessed". */
 export async function judge(changes: ClauseChange[], items: ImpactItem[], texts: Map<string, string>, pageId: string): Promise<LlmState> {
   if (items.length === 0) return "ok";
@@ -180,7 +183,7 @@ export async function judge(changes: ClauseChange[], items: ImpactItem[], texts:
   }));
   const sections: Section[] = items.map((i) => ({
     id: i.id,
-    heading: `${i.kind === "other" ? "item" : i.kind}: ${i.title}`,
+    heading: headingOf(i),
     level: 0,
     text: (texts.get(i.id) ?? "").slice(0, 2000),
     range: [0, 0],
@@ -197,10 +200,11 @@ export async function judge(changes: ClauseChange[], items: ImpactItem[], texts:
     item.confidence = f.confidence;
     if (f.reason) item.reason = f.reason.slice(0, 600);
     if (f.suggestedText) item.action = f.suggestedText.slice(0, 400);
-    const itemTexts = [item.title, texts.get(item.id) ?? ""];
-    const found = f.evidence.filter((e) => quoteIn(e, [...itemTexts, ...clauseTexts]));
+    const body = texts.get(item.id) ?? "";
+    const heading = headingOf(item);
+    const found = f.evidence.filter((e) => quoteIn(e, [item.title, heading, body, ...clauseTexts]));
     if (found.length) item.evidence = found.slice(0, 3).map((e) => e.slice(0, 300));
-    item.verdict = guardVerdict(item.verdict, f.evidence, found, itemTexts);
+    item.verdict = guardVerdict(item.verdict, found, itemSources(item.title, heading, body));
     if (item.verdict !== verdictOf(f)) item.quoteNotFound = true;
   }
   const judged = items.filter((i) => i.verdict !== "unassessed").length;
