@@ -71,6 +71,16 @@ modules:
         - create-review-tasks
         - record-review-decision
 
+  # The same actions as MCP tools on Atlassian's Rovo MCP server (Claude, Cursor, VS Code...).
+  rovo:mcp:
+    - key: impact-mcp
+      name: Compliance Change Impact
+      tools:
+        - find-change-impact
+        - assess-page-now
+        - create-review-tasks
+        - record-review-decision
+
   action:
     - key: find-change-impact
       name: Find change impact
@@ -212,6 +222,15 @@ permissions:
     - read:graph:page:confluence
 
 app:
+  # Required for rovo:mcp from 5 Jan 2027 (Forge changelog, 27 Nov 2026). Metadata only.
+  rovo:
+    tag: impact
+    description: Shows which Jira requirements and tests a controlled Confluence document change affects.
+    keywords:
+      - compliance
+      - change-impact
+      - regulated
+      - qms
   runtime:
     name: nodejs22.x
   compatibility:
