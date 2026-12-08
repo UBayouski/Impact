@@ -1,4 +1,5 @@
 import api from "@forge/api";
+import { isReviewTask } from "./assess";
 import { createReviewTasks, headline, outstanding, presentFor, recordDecision, viewAssessment } from "./actions";
 import { getPage, userCanViewPage } from "./confluence";
 import { fetchIssues } from "./jira";
@@ -101,7 +102,7 @@ async function findChangeImpactImpl(input: ActionPayload, ctx?: ActionContext) {
       try {
         const known = new Set(shown.items.map((i) => i.id));
         const extra = (await graphItemsForPage(pageId)).filter((g) => !known.has(g.key));
-        const titles = new Map((await fetchIssues(extra.map((g) => g.key), api.asUser())).map((i) => [i.key, i.summary]));
+        const titles = new Map((await fetchIssues(extra.map((g) => g.key), api.asUser())).filter((i) => !isReviewTask(i)).map((i) => [i.key, i.summary]));
         result.alsoConnectedInTeamworkGraph = extra.filter((g) => titles.has(g.key)).map((g) => ({ issueKey: g.key, title: titles.get(g.key), ...(g.through ? { linkedThrough: g.through } : {}) }));
       } catch (e) {
         console.warn("[agent] graph lookup failed", String(e));

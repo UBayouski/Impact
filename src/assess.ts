@@ -97,7 +97,8 @@ function finders(found: Found): Resolver<Lookup>[] {
 const MAX_ITEMS = 60;
 
 /** The app's own review tasks cite the document and are linked to the items: never trace them as affected work. */
-const isReviewTask = (i: Issue) => i.labels.includes("change-impact");
+/** The app's own review tasks: never traced, judged or suggested as affected items. */
+export const isReviewTask = (i: Pick<Issue, "labels">) => i.labels.includes("change-impact");
 
 /** Trace the changed clauses to items. Includes issues one link away (the tests of a requirement). */
 export async function findItems(lookup: Lookup, siteUrl?: string): Promise<{ items: ImpactItem[]; texts: Map<string, string> }> {

@@ -1,7 +1,7 @@
 import api from "@forge/api";
 import Resolver from "@forge/resolver";
 import { addItem, auditTrail, closeReview, createReviewTasks, headline, outstanding, presentFor, recordDecision, reopenReview, viewAssessment } from "./actions";
-import { needsReview, summarise } from "./assess";
+import { isReviewTask, needsReview, summarise } from "./assess";
 import { getPage, isControlled, userCanViewPage } from "./confluence";
 import { fetchIssues } from "./jira";
 import { getSettings } from "./settings";
@@ -203,7 +203,7 @@ resolver.define("graphSuggestions", async ({ payload }) => {
     const issues = new Map((await fetchIssues(fresh.map((g) => g.key), api.asUser())).map((i) => [i.key, i]));
     const suggestions: GraphSuggestion[] = fresh.flatMap((g) => {
       const issue = issues.get(g.key);
-      return issue ? [{ key: g.key, title: issue.summary, issueType: issue.issueType, ...(g.through ? { through: g.through } : {}) }] : [];
+      return issue && !isReviewTask(issue) ? [{ key: g.key, title: issue.summary, issueType: issue.issueType, ...(g.through ? { through: g.through } : {}) }] : [];
     });
     return { suggestions };
   } catch (e) {

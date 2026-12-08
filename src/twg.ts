@@ -38,7 +38,7 @@ const NODE = `id data { __typename
   ... on JiraWorkItem { id key }
   ... on ConfluencePage { id title } }`;
 const QUERY = `query ${OPERATION}($queryKey: String!, $queryParams: CypherRequestParams) {
-  customQuery(queryKey: $queryKey, queryParams: $queryParams, first: 50) {
+  customQuery(queryKey: $queryKey, queryParams: $queryParams, first: 25) {
     edges { node { columns { key value { __typename
       ... on CypherQueryResultNode { ${NODE} }
       ... on CypherQueryResultListNode { nodes { ${NODE} } }
@@ -51,7 +51,7 @@ async function runQuery(queryKey: string, queryParams: Record<string, string>): 
   const body = (await res.json()) as { data?: unknown; errors?: { message: string; extensions?: { code?: string } }[] };
   // Failures often come back as HTTP 200 with errors and no data.
   if (!res.ok || body.errors?.length || !body.data) {
-    const why = body.errors?.map((e) => e.extensions?.code ?? e.message).join("; ") ?? "no data";
+    const why = body.errors?.map((e) => [e.extensions?.code, e.message].filter(Boolean).join(": ")).join("; ") ?? "no data";
     throw new Error(`Teamwork Graph query ${queryKey}: HTTP ${res.status} ${why}`);
   }
   return body.data;
@@ -72,10 +72,19 @@ export interface GraphItem {
 /** Work items the graph connects to the page: directly, and one issue link further. */
 export async function graphItemsForPage(pageId: string): Promise<GraphItem[]> {
   const pageAri = `ari:cloud:confluence:${cloudId()}:page/${pageId}`;
-  const [direct, related] = await Promise.all([
-    Promise.all(queryKeys("pageItems").map((k) => runQuery(k, { pageAri }))),
-    Promise.all(queryKeys("pageRelated").map((k) => runQuery(k, { pageAri }))),
-  ]);
+  // One query failing must not hide what the others found; fail only when all of them fail.
+  const run = async (kind: keyof typeof ENV) => {
+    const settled = await Promise.allSettled(queryKeys(kind).map((k) => runQuery(k, { pageAri })));
+    const ok: unknown[] = [];
+    for (const s of settled) {
+      if (s.status === "fulfilled") ok.push(s.value);
+      else console.warn(`[twg] ${String(s.reason)}`);
+    }
+    return { ok, failed: settled.length - ok.length };
+  };
+  const [d, r] = await Promise.all([run("pageItems"), run("pageRelated")]);
+  if (d.ok.length + r.ok.length === 0 && d.failed + r.failed > 0) throw new Error("Teamwork Graph: every query failed");
+  const [direct, related] = [d.ok, r.ok];
   const items = new Map<string, GraphItem>();
   for (const item of direct.flatMap(collectItems)) items.set(item.key, item);
   for (const item of related.flatMap(collectRelatedItems)) if (!items.has(item.key)) items.set(item.key, item);
