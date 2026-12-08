@@ -1,0 +1,94 @@
+# Compliance Change Impact: setup and test guide for judges
+
+Compliance Change Impact is for regulated teams (medical devices, pharma, finance). When a controlled requirements page in Confluence changes, it shows which Jira requirements, tests and procedures the change affects, lets reviewers confirm or rule out each one, creates review tasks, and keeps a tamper-evident audit trail. The **Impact Analyst** Rovo agent gives the same answers and actions in chat.
+
+About 10 minutes. No code, no API tokens.
+
+## What you need
+
+- An Atlassian Cloud site with **Jira and Confluence** (any plan, including a free developer site).
+- **Rovo** on that site to try the Impact Analyst agent. Everything else works without Rovo.
+- Site admin rights to install the app.
+
+## 1. Install
+
+1. Open the **install link** (in the submission form): _added after the production install link is created_.
+2. Choose your site and approve. One installation covers both **Jira** and **Confluence**.
+
+## 2. Create the demo content (4 minutes)
+
+1. **Jira:** in any project, create four issues (type Task is fine) and add the label shown:
+
+   | Summary | Label |
+   |---|---|
+   | `Design inputs are reviewed and approved within 30 days` | `requirement` |
+   | `Verify the design input review deadline` | `test` |
+   | `Maintain SOP-012 Design Input Review` | `sop` |
+   | `Design records are retained for 5 years` | `requirement` |
+
+   Note their keys; below they are `MED-1` to `MED-4`.
+2. **Confluence:** create a page called `QMS Design Control Requirements` with the text below (replace the keys with yours; type `## ` at the start of a line to make a heading). Add the label **`controlled`** to the page, then publish it.
+
+   ```
+   Controlled document. Owner: Quality Assurance.
+
+   ## 7.3.2 Design inputs
+   Design input records are reviewed and approved by the project lead within 30 calendar days of creation.
+   Implemented by: MED-1. Verified by: MED-2. Procedure: MED-3.
+
+   ## 7.3.4 Design review
+   A design review is held at the end of each stage named in the plan.
+
+   ## 7.3.5 Design records
+   Design and development records are retained for 5 years after the device is last placed on the market.
+   Implemented by: MED-4.
+   ```
+
+   This first version is the baseline: nothing is assessed yet.
+
+## 3. Change the document and watch the assessment
+
+1. Edit the page and change two clauses:
+   - 7.3.2: `...reviewed and approved by the project lead and by Quality Assurance within 14 calendar days of creation.`
+   - 7.3.5: `...retained for 10 years after the device is last placed on the market.`
+
+   Publish.
+2. Wait about a minute and reload the page.
+
+You should see:
+
+- **A banner** at the top: "Change under review: version 2 changed clauses 7.3.2, 7.3.5", with **Review impact**. Clause 7.3.4 didn't change and is left out.
+- **The review:** each affected item, grouped into requirements, tests and SOPs, with the clause it traces to, a verdict (Likely affected, Possibly affected, Probably not affected, or Needs review), the reason, what to check, and quotes from the clause and the item. The verdict is an AI judgement; tracing is not, so no traced item is ever left out.
+- **Decide:** **Confirm impact**, or **No impact...** with a reason. **Create review tasks** creates linked Jira tasks for the items that need one. When every item has a decision or a task, **Close review**.
+- **Audit trail** tab: every step with who and when, and an integrity check.
+- **Change impact** under the page title: the same review, earlier changes, and **Assess the latest version** if a newer version wasn't assessed.
+- **Change register:** Confluence **Apps** → **Change Impact** lists every assessment and its review state.
+- **In Jira**, open MED-1 → **Apps** → **Controlled document changes**: the clause change that reaches this issue.
+
+### Teamwork Graph (optional)
+
+Create one more issue (e.g. `Design reviews include an independent reviewer`). Edit the page and paste that issue's URL under clause 7.3.4, which didn't change, so Confluence shows it as a smart link; publish. In the review of the earlier change, press **Find more with Teamwork Graph**: the app lists work items the graph connects to the page that the review doesn't include yet, with **Add to review**. A new link can take a few minutes to reach the graph. (Publishing the page also creates a new version to assess; it has no clause changes worth reviewing beyond the new link.)
+
+## 4. Impact Analyst (Rovo agent)
+
+On the controlled page, click **Ask Rovo** → pick **Impact Analyst** and try:
+
+- "What did the last change to this page affect?"
+- "Create review tasks for the items that still need one." (Rovo asks you to confirm.)
+- "Record no impact for MED-4: the retention change is handled in the records SOP." (Rovo asks you to confirm.)
+- "Assess the latest version of this page now."
+
+## 5. Settings (Jira admins)
+
+Jira **Settings** (gear, top right) → in the **Switch settings** dropdown pick **Marketplace apps** → **Compliance Change Impact** under **Apps** in the sidebar:
+
+- which pages are controlled (label, or whole spaces);
+- which Jira projects to search, and the project for review tasks;
+- whether to create review tasks automatically for "Likely affected" items;
+- whether to use the AI judgement at all (off = every traced item needs review).
+
+## Privacy and permissions
+
+- Runs entirely on Atlassian (Forge, Forge LLM): no data leaves Atlassian.
+- People see an assessment only if they can open its page; items they can't open are shown without details.
+- Decisions and review tasks are recorded under the person who made them. See [privacy.md](privacy.md).

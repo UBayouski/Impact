@@ -42,6 +42,12 @@ then by issue type name.
 - **Jira settings, "Compliance Change Impact":** which pages are controlled, where to search, task options.
 - **Rovo agent "Impact Analyst":** the same data and actions in chat.
 
+## Documents
+
+- [Setup and test guide for judges](docs/judges.md)
+- [Privacy policy](docs/privacy.md)
+- [Support](docs/support.md)
+
 ## Set up
 
 ```
