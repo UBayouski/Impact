@@ -62,7 +62,6 @@ function App() {
   return (
     <Stack space="space.300">
       <Stack space="space.100">
-        <Heading size="large">Compliance Change Impact</Heading>
         <Text color="color.text.subtle">
           When a controlled Confluence page is published, the changed clauses are traced to the Jira requirements,
           tests and procedures that depend on them, and a review is opened with an audit trail.

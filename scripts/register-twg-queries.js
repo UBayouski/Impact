@@ -9,7 +9,7 @@
 // queries return the existing keys. The Cypher must match TWG_CYPHER in src/twg.ts.
 
 (async () => {
-  const APP_ID = "PUT-THE-APP-UUID-HERE";
+  const APP_ID = "99d56170-36a1-4c51-9e56-c6c5c5046840";
   const RELATED =
     "jira_work_item_has_child_jira_work_item|jira_work_item_links_jira_work_item|jira_work_item_blocks_jira_work_item";
   const pageParam = [{ name: "pageAri", type: "ARI", required: true }];

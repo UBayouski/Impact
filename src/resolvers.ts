@@ -64,15 +64,23 @@ resolver.define("getPageImpact", async ({ context }) => {
   const [settings, all] = await Promise.all([getSettings(), assessmentsForPage(pageId)]);
   const controlled = all.length > 0 || (await isControlled(pageId, settings).catch(() => false));
   if (!controlled) return { controlled: false };
-  // The latest open review, else the latest one.
-  const pick = all.find((a) => a.status === "open") ?? all[0];
+  // Always the latest change: closing its review must not swap in an older one. Earlier reviews
+  // that are still open are listed under "Earlier changes" and worked from the change register.
+  const pick = all[0];
   const assessment = pick ? await presentFor(pick) : undefined;
-  console.log(`[ui] getPageImpact ${pageId}: ${all.length} assessment(s), showing ${assessment?.id ?? "none"}`);
+  // A published version newer than every assessment: say so, the review on screen is not the latest text.
+  let unassessed: number | undefined;
+  if (all.length) {
+    const current = await getPage(pageId).then((p) => p.version).catch(() => 0);
+    if (current > Math.max(...all.map((a) => a.toVersion))) unassessed = current;
+  }
+  console.log(`[ui] getPageImpact ${pageId}: ${all.length} assessment(s), showing ${assessment?.id ?? "none"}${unassessed ? `, v${unassessed} not assessed` : ""}`);
   return {
     controlled: true,
     ...(assessment ? { assessment, headline: headline(assessment) } : {}),
     history: all.map(summaryOf),
     graph: graphConfigured(),
+    ...(unassessed ? { unassessed } : {}),
   };
 });
 

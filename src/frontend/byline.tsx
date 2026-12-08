@@ -4,7 +4,7 @@ import { call, type Assessment, type AssessmentSummary } from "./api";
 import { AssessmentView } from "./review";
 import { timeAgo } from "./time";
 
-type Loaded = { controlled: boolean; assessment?: Assessment; history?: AssessmentSummary[]; graph?: boolean };
+type Loaded = { controlled: boolean; assessment?: Assessment; history?: AssessmentSummary[]; graph?: boolean; unassessed?: number };
 
 /** Confluence byline popup: is this page under change control, and what did its latest change reach. */
 function App() {
@@ -98,10 +98,18 @@ function App() {
   const older = (data.history ?? []).filter((h) => h.id !== data.assessment!.id).slice(0, 5);
   return (
     <Stack space="space.200">
+      {data.unassessed && !status && (
+        <SectionMessage appearance="warning" title={`Version ${data.unassessed} of this page is not assessed yet`}>
+          <Text>{`The review below covers version ${data.assessment.toVersion}. New versions are usually assessed within a minute of publishing; you can also start it with "Assess the latest version" below.`}</Text>
+        </SectionMessage>
+      )}
       <AssessmentView assessment={data.assessment} graph={Boolean(data.graph)} onChanged={() => void load()} showPage={false} />
       {older.length > 0 && (
         <Stack space="space.050">
           <Text size="small" weight="semibold">Earlier changes</Text>
+          {older.some((h) => h.status === "open") && (
+            <Text size="small" color="color.text.subtle">Earlier reviews that are still open can be finished in the change register (Apps, then Change Impact).</Text>
+          )}
           {older.map((h) => (
             <Inline key={h.id} space="space.100" alignBlock="center" shouldWrap>
               <Text size="small">{`Version ${h.fromVersion} → ${h.toVersion}: clause ${h.clauses.slice(0, 4).join(", ")}`}</Text>

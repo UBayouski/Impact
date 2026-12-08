@@ -6,7 +6,7 @@ import type { Assessment, AuditEntry, DecisionValue } from "../types";
 type Done = { ok: boolean; reason?: string };
 
 interface Api {
-  getPageImpact: { in: void; out: { controlled: boolean; assessment?: Assessment; headline?: string; history?: AssessmentSummary[]; graph?: boolean } };
+  getPageImpact: { in: void; out: { controlled: boolean; assessment?: Assessment; headline?: string; history?: AssessmentSummary[]; graph?: boolean; unassessed?: number } };
   getAssessment: { in: { id: string }; out: { assessment?: Assessment; graph?: boolean; error?: string } };
   listAssessments: { in: void; out: { assessments: AssessmentSummary[] } };
   getIssueImpact: { in: void; out: { impacts: IssueImpact[]; hidden?: number; error?: string } };
