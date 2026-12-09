@@ -12,6 +12,9 @@ page in Confluence is published with changes, the app:
 
 Built on the open-source library [`context-diff`](https://www.npmjs.com/package/context-diff).
 
+This repository is public so the code can be read (source available); it has no open-source licence.
+The library `context-diff` is Apache-2.0.
+
 ## How a change is traced
 
 | Finder | What it finds | Runs |
